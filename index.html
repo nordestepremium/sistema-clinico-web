@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistema Clínico — Nordeste Premium</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════
+     TELA DE LOGIN
+═══════════════════════════════════════════════ -->
+<div id="tela-login" style="position:fixed;inset:0;background:linear-gradient(145deg,#2c3f4c 0%,#4e6b7c 55%,#7ab5a2 100%);display:flex;align-items:center;justify-content:center;z-index:9999;padding:20px;">
+  <div class="login-box">
+    <div class="login-logo-wrap">
+    <img src="logo.png" class="logo-login">
+    </div>
+    <h1>Sistema Clínico</h1>
+    <p>Prontuário Psicológico + Agenda + Financeiro</p>
+    <form id="form-login" autocomplete="off">
+      <div class="login-field">
+        <label>E-mail</label>
+        <input type="email" id="login-usuario" placeholder="Digite seu e-mail" required autocomplete="email">
+      </div>
+      <div class="login-field">
+        <label>Senha</label>
+        <input type="password" id="login-senha" placeholder="Digite sua senha" required>
+      </div>
+      <div id="login-erro" style="display:none;color:var(--danger);font-size:12px;margin-bottom:10px;padding:8px 12px;background:var(--danger-bg);border-radius:var(--rs);"></div>
+      <button type="submit" class="btn-login" id="btn-login-entrar">
+        <span class="btn-login-texto">Entrar</span>
+        <span class="btn-login-spinner hidden"></span>
+      </button>
+    </form>
+    <p id="link-criar-clinica" style="font-size:12px;text-align:center;margin-top:14px;">
+      Ainda não tem uma conta? <a href="#" onclick="mostrarTelaRegistro(); return false;">Criar clínica</a>
+    </p>
+
+    <form id="form-registro" autocomplete="off" style="display:none;">
+      <div class="login-field">
+        <label>Nome da clínica</label>
+        <input type="text" id="registro-clinica" placeholder="Ex: Clínica Bem Estar" required>
+      </div>
+      <div class="login-field">
+        <label>Seu nome</label>
+        <input type="text" id="registro-nome" placeholder="Seu nome completo" required>
+      </div>
+      <div class="login-field">
+        <label>E-mail</label>
+        <input type="email" id="registro-email" placeholder="Seu e-mail de acesso" required autocomplete="email">
+      </div>
+      <div class="login-field">
+        <label>Senha</label>
+        <input type="password" id="registro-senha" placeholder="Crie uma senha (mín. 6 caracteres)" required minlength="6">
+      </div>
+      <div class="login-field">
+        <label>Confirmar senha</label>
+        <input type="password" id="registro-senha-confirma" placeholder="Digite a senha novamente" required minlength="6">
+      </div>
+      <div id="registro-erro" style="display:none;color:var(--danger);font-size:12px;margin-bottom:10px;padding:8px 12px;background:var(--danger-bg);border-radius:var(--rs);"></div>
+      <div id="registro-sucesso" style="display:none;color:#1a7a3e;font-size:12px;margin-bottom:10px;padding:8px 12px;background:#e5f6ec;border-radius:var(--rs);"></div>
+      <button type="submit" class="btn-login" id="btn-criar-clinica">
+        <span class="btn-login-texto">Criar clínica</span>
+        <span class="btn-login-spinner hidden"></span>
+      </button>
+    </form>
+    <p id="link-voltar-login" style="display:none;font-size:12px;text-align:center;margin-top:14px;">
+      Já tem uma conta? <a href="#" onclick="mostrarTelaLogin(); return false;">Entrar</a>
+    </p>
+    <p style="font-size:11px;color:var(--muted);margin-top:16px;">v1.5 · Dados armazenados na nuvem</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     MODAL – ALTERAR SENHA
+═══════════════════════════════════════════════ -->
+<div id="modal-senha" class="modal-overlay" style="display:none;">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>🔑 Alterar Senha</h3>
+      <button class="modal-close" onclick="fecharModalSenha()">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="form-alterar-senha">
+        <div class="form-group"><label>Senha atual</label><input type="password" id="senha-atual" placeholder="Senha atual" required></div>
+        <div class="form-group"><label>Nova senha</label><input type="password" id="senha-nova" placeholder="Nova senha (mín. 6 caracteres)" required minlength="6"></div>
+        <div class="form-group"><label>Confirmar nova senha</label><input type="password" id="senha-confirmar" placeholder="Repita a nova senha" required></div>
+        <div id="senha-erro" style="display:none;color:var(--danger);font-size:12px;padding:8px 12px;background:var(--danger-bg);border-radius:var(--rs);margin-bottom:10px;"></div>
+        <div id="senha-sucesso" style="display:none;color:var(--success);font-size:12px;padding:8px 12px;background:var(--success-bg);border-radius:var(--rs);margin-bottom:10px;"></div>
+        <div class="modal-footer" style="padding:0;">
+          <button type="submit" class="btn btn-primary">Salvar nova senha</button>
+          <button type="button" class="btn btn-outline" onclick="fecharModalSenha()">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     APP PRINCIPAL
+═══════════════════════════════════════════════ -->
+<div id="app" style="display:none;">
+  <div id="banner-atualizacao" class="hidden" style="position:fixed;top:0;left:0;right:0;z-index:900;background:#2c7a5f;color:#fff;padding:10px 16px;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;font-size:13px;">
+    <span id="banner-atualizacao-texto">🚀 Uma nova versão do sistema está disponível!</span>
+    <button type="button" onclick="baixarAtualizacao()" style="background:#fff;color:#2c7a5f;border:none;padding:6px 14px;border-radius:999px;font-weight:700;cursor:pointer;font-size:12px;">Baixar agora</button>
+    <button type="button" onclick="document.getElementById('banner-atualizacao').classList.add('hidden')" style="background:none;border:none;color:#fff;font-size:16px;cursor:pointer;opacity:.85;">✕</button>
+  </div>
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo" id="sidebar-logo">
+        <div class="logo-placeholder">🏥</div>
+      </div>
+      <div class="sidebar-app-title">Sistema Clínico</div>
+      <div class="sidebar-usuario" id="sidebar-usuario"></div>
+      <div class="sidebar-role" id="sidebar-role"></div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-label" style="margin-top:10px;">📅 AGENDA</div>
+      <button class="menu-item active" id="menu-agenda-hoje" onclick="navegarPara('agenda-hoje', this); agdInitIfNeeded();">
+        <span class="mi-icon">🏠</span> Hoje
+      </button>
+      <button class="menu-item" id="menu-agenda" onclick="navegarPara('agenda-view', this); agdInitIfNeeded();">
+        <span class="mi-icon">📅</span> Agenda
+      </button>
+      <button class="menu-item" id="menu-pacs-agenda" onclick="navegarPara('pacs-agenda', this); agdInitIfNeeded();">
+        <span class="mi-icon">👤</span> Pacientes (Agenda)
+      </button>
+
+      <div class="sidebar-section-label">📋 PRONTUÁRIO</div>
+      <button class="menu-item" id="menu-lista" onclick="navegarPara('lista-pacientes', this)">
+        <span class="mi-icon">👥</span> Pacientes
+      </button>
+      <button class="menu-item" id="menu-novo" onclick="limparFormPaciente(); navegarPara('novo-paciente', this)">
+        <span class="mi-icon">➕</span> Novo Paciente
+      </button>
+
+      <div class="sidebar-section-label" style="margin-top:10px;">💰 FINANCEIRO</div>
+      <button class="menu-item" id="menu-financeiro" onclick="navegarPara('financeiro', this); carregarFinanceiro();">
+        <span class="mi-icon">💰</span> Pagamentos
+      </button>
+      <button class="menu-item" id="menu-recibos" onclick="navegarPara('recibos', this); carregarPacientesRecibo();">
+        <span class="mi-icon">🧾</span> Emitir Recibos
+      </button>
+
+      <div class="sidebar-section-label" style="margin-top:10px;">⚙️</div>
+      <button class="menu-item" id="menu-config" onclick="navegarPara('configuracoes', this)">
+        <span class="mi-icon">⚙️</span> Configurações
+      </button>
+      <button class="menu-item menu-item-sair" onclick="fazerLogout()">
+        <span class="mi-icon">🚪</span> Sair
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="menu-item" onclick="abrirModalSenha()">
+        <span class="mi-icon">🔑</span> Alterar Senha
+      </button>
+    </div>
+  </aside>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main class="main-content">
+
+    <!-- ─── LISTA DE PACIENTES (Prontuário) ─── -->
+    <section id="lista-pacientes" class="content-section">
+      <div class="section-header">
+        <div class="section-title">👥 Pacientes — Prontuário</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input type="text" id="search-paciente" class="fc" style="width:240px;" placeholder="🔍 Buscar por nome ou CPF..." onkeyup="filtrarPacientes()">
+          <button class="btn btn-primary" onclick="limparFormPaciente(); navegarPara('novo-paciente', document.getElementById('menu-novo'))">➕ Novo Paciente</button>
+        </div>
+      </div>
+      <div id="pacientes-lista"></div>
+    </section>
+
+    <!-- ─── NOVO / EDITAR PACIENTE ─── -->
+    <section id="novo-paciente" class="content-section">
+      <div class="section-header">
+        <h1 id="titulo-form-paciente">Cadastro de Novo Paciente</h1>
+        <button class="btn btn-outline" onclick="navegarPara('lista-pacientes', document.getElementById('menu-lista'))">← Voltar</button>
+      </div>
+      <div class="card">
+        <form id="form-paciente">
+          <input type="hidden" id="paciente-id">
+          <input type="hidden" id="paciente-owner-user-id">
+          <div class="form-section">
+            <div class="form-section-title">👤 Identificação Pessoal</div>
+            <div class="form-row">
+              <div class="form-group" style="grid-column:1/-1"><label>Nome completo *</label><input type="text" id="nome_completo" required></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>CPF * (000.000.000-00)</label><input type="text" id="cpf" maxlength="14" required placeholder="000.000.000-00"><div id="cpf-aviso" class="cpf-aviso"></div></div>
+              <div class="form-group"><label>Data de Nascimento</label><input type="date" id="data_nascimento" onchange="calcularIdade()"></div>
+              <div class="form-group"><label>Idade</label><input type="number" id="idade" readonly></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Sexo</label><select id="sexo"><option value="">Selecione</option><option>Masculino</option><option>Feminino</option></select></div>
+              <div class="form-group"><label>Apelido</label><input type="text" id="apelido"></div>
+              <div class="form-group"><label>Filhos?</label><select id="filhos" onchange="toggleQuantidadeFilhos()"><option value="">Selecione</option><option>Sim</option><option>Não</option></select></div>
+              <div class="form-group" id="div-quantidade-filhos" style="display:none;"><label>Quantos?</label><input type="number" id="quantidade_filhos" min="0"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Estado Civil</label><select id="estado_civil"><option value="">Selecione</option><option>Solteiro(a)</option><option>Casado(a)</option><option>Separado(a)</option><option>Divorciado(a)</option><option>Viúvo(a)</option><option>Outro</option></select></div>
+              <div class="form-group"><label>Naturalidade</label><input type="text" id="naturalidade"></div>
+              <div class="form-group"><label>Nacionalidade</label><input type="text" id="nacionalidade"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group" style="grid-column:1/-1"><label>Escolaridade</label><select id="escolaridade"><option value="">Selecione</option><option>Ensino Fundamental Incompleto</option><option>Ensino Fundamental Completo</option><option>Ensino Médio Incompleto</option><option>Ensino Médio Completo</option><option>Superior Incompleto</option><option>Superior Completo</option><option>Outros</option></select></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group" style="grid-column:1/-1"><label>Profissão Atual</label><input type="text" id="profissao_atual"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Telefone/Celular *</label><input type="tel" id="telefone" placeholder="(00) 00000-0000" required></div>
+              <div class="form-group"><label>Contato de Emergência</label><input type="tel" id="contato_emergencia" placeholder="(00) 00000-0000"></div>
+              <div class="form-group">
+              <div class="form-row">
+              <div class="form-group" style="grid-column:1/-1"><label>Nome do Contato de Emergência</label><input type="text" id="Nome_do_Contato_de_Emergencia"></div>
+            </div>
+                <label>💰 Valor da Sessão (R$) <span style="color:var(--muted);font-size:11px;">opcional</span></label>
+                <input type="number" id="valor_sessao" min="0" step="0.01" placeholder="Ex: 150,00">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group" style="grid-column:1/-1">
+                <label>📹 Link da videochamada <span style="color:var(--muted);font-size:11px;">opcional</span></label>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <input type="text" id="link_meet_paciente" placeholder="Cole aqui o link da sala (Meet, Zoom, Teams…)" style="flex:1;min-width:220px;">
+                  <button type="button" class="btn btn-outline btn-sm" onclick="abrirNovoMeet()">Criar sala no Google Meet</button>
+                </div>
+                <div style="font-size:11px;color:var(--muted);margin-top:4px;">Cole o endereço da sala de videochamada (Google Meet, Zoom, Teams ou outra). Se usa o Meet, "Criar sala no Google Meet" abre uma sala nova para você copiar o link. O mesmo link serve para todas as sessões deste paciente.</div>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group" id="paciente-profissional-wrap" style="display:none;grid-column:1/-1">
+                <label>Profissional responsável *</label>
+                <select id="paciente-profissional" onchange="handleProfessionalChangeForPatientForm()">
+                  <option value="">Selecione o profissional responsável</option>
+                </select>
+                <small style="display:block;margin-top:6px;color:var(--text2);font-size:12px;">Visível somente para o perfil Recepção ao cadastrar novo paciente.</small>
+              </div>
+            </div>
+          </div>
+          <div class="card" id="dynamic-paciente-card">
+            <div class="card-title">🧩 Perguntas Dinâmicas — Cadastro</div>
+            <p class="dynamic-helper-text">As perguntas abaixo são configuradas por profissional em <strong>Configurações</strong>.</p>
+            <div id="dynamic-paciente-questions"></div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:16px;">
+            <button type="submit" class="btn btn-primary">💾 Salvar Paciente</button>
+            <button type="button" class="btn btn-outline" onclick="limparFormPaciente()">Limpar</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ─── PRONTUÁRIO DO PACIENTE ─── -->
+    <section id="anamnese-paciente" class="content-section">
+      <div class="section-header">
+        <h1>📋 Prontuário – <span id="anamnese-nome-paciente"></span></h1>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-success" onclick="exportarPDF(this)">📄 Exportar PDF</button>
+          <button class="btn btn-primary" onclick="abrirModalEncaminhamento()">🩺 Encaminhamento para Avaliação</button>
+          <button class="btn btn-outline" onclick="voltarListaPacientes()">← Voltar</button>
+        </div>
+      </div>
+
+      <div class="meet-bar" id="meet-bar">
+        <div class="meet-bar-top">
+          <div class="meet-bar-titulo">📹 Atendimento por vídeo <span id="meet-bar-status" class="meet-bar-status"></span></div>
+          <div class="meet-bar-acoes" id="meet-bar-acoes"></div>
+        </div>
+        <div class="meet-ultima" id="meet-ultima" style="display:none"></div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" id="tab-btn-anamnese" onclick="showTab('tab-anamnese', this)">📋 Anamnese</button>
+        <button class="tab-btn" id="tab-btn-evolucao" onclick="showTab('tab-evolucao', this)">📈 Evolução</button>
+      </div>
+
+      <!-- TAB ANAMNESE -->
+      <div id="tab-anamnese" class="tab-content active">
+        <form id="form-anamnese">
+          <input type="hidden" id="anamnese-id">
+          <input type="hidden" id="anamnese-paciente-id">
+
+          <div class="card">
+            <div class="card-title">🗣️ Queixa Principal</div>
+            <div class="form-group"><label>Queixa principal</label><textarea id="queixa_principal" rows="3"></textarea></div>
+            <div class="form-group"><label>Início da queixa</label><textarea id="inicio_queixa" rows="2"></textarea></div>
+            <div class="form-row">
+              <div class="form-group"><label>Como começou?</label><select id="como_comecou"><option value="">Selecione</option><option>Gradual</option><option>Repentino</option></select></div>
+            </div>
+            <div class="form-group"><label>Mudanças observadas</label><textarea id="mudancas_observadas" rows="3"></textarea></div>
+            <div class="form-group"><label>Principais sintomas</label><textarea id="principais_sintomas" rows="3"></textarea></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">🧠 Queixas Cognitivas e Afetivo-Emocionais</div>
+            <div class="form-group">
+              <label>Queixas cognitivas</label>
+              <div class="checkbox-group" id="cog-group">
+                <label><input type="checkbox" value="Atenção"> Atenção</label>
+                <label><input type="checkbox" value="Integridade Sensorial"> Integridade Sensorial</label>
+                <label><input type="checkbox" value="Memória"> Memória</label>
+                <label><input type="checkbox" value="Percepção"> Percepção</label>
+              </div>
+              <input type="hidden" id="queixas_cognitivas">
+            </div>
+            <div class="form-group"><label>Detalhe das queixas cognitivas</label><textarea id="detalhes_cognitivas" rows="3"></textarea></div>
+            <div class="form-group">
+              <label>Queixas afetivo-emocionais</label>
+              <div class="checkbox-group" id="afet-group">
+                <label><input type="checkbox" value="Afeto"> Afeto</label>
+                <label><input type="checkbox" value="Ansiedade"> Ansiedade</label>
+                <label><input type="checkbox" value="Culpa"> Culpa</label>
+                <label><input type="checkbox" value="Desânimo"> Desânimo</label>
+                <label><input type="checkbox" value="Humor"> Humor</label>
+                <label><input type="checkbox" value="Luto"> Luto</label>
+                <label><input type="checkbox" value="Medo"> Medo</label>
+                <label><input type="checkbox" value="Raiva"> Raiva</label>
+                <label><input type="checkbox" value="Volição"> Volição</label>
+              </div>
+              <input type="hidden" id="queixas_afetivo_emocionais">
+            </div>
+            <div class="form-group"><label>Detalhe das queixas afetivo-emocionais</label><textarea id="detalhes_afetivo_emocionais" rows="3"></textarea></div>
+            <div class="form-row">
+              <div class="form-group"><label>Psicomotricidade</label><select id="psicomotricidade"><option value="">Selecione</option><option>Normal</option><option>Lento</option><option>Agitado</option></select></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">🏡 Hábitos e Rotina</div>
+            <div class="form-group"><label>Quais são seus hábitos e rotina?</label><textarea id="habitos_rotina" rows="4"></textarea></div>
+            <div class="form-group"><label>Estado de saúde física atual</label><textarea id="estado_saude_fisica" rows="3"></textarea></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">📚 Histórico Escolar e Profissional</div>
+            <div class="form-group"><label>Histórico escolar e profissional</label><textarea id="historico_escolar_profissional" rows="4" placeholder="Ano de conclusão, reprovações, profissões anteriores..."></textarea></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">👨‍👩‍👧 Histórico Familiar</div>
+            <div class="form-group"><label>Histórico familiar</label><textarea id="historico_familiar" rows="4"></textarea></div>
+            <div class="form-row">
+              <div class="form-group"><label>Alguém doente na família?</label><select id="alguem_doente_familia" onchange="toggleCondicional('alguem_doente_familia','div-qual-doenca-familia')"><option value="">Selecione</option><option>Sim</option><option>Não</option></select></div>
+              <div class="form-group" id="div-qual-doenca-familia" style="display:none;"><label>Qual doença?</label><input type="text" id="qual_doenca_familia"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Alguém internado na família?</label><select id="alguem_internado_familia" onchange="toggleCondicional('alguem_internado_familia','div-especificar-internacao')"><option value="">Selecione</option><option>Sim</option><option>Não</option></select></div>
+              <div class="form-group" id="div-especificar-internacao" style="display:none;"><label>Especifique</label><input type="text" id="especificar_internacao"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Doença hereditária?</label><select id="doenca_hereditaria" onchange="toggleCondicional('doenca_hereditaria','div-qual-doenca-hereditaria')"><option value="">Selecione</option><option>Sim</option><option>Não</option></select></div>
+              <div class="form-group" id="div-qual-doenca-hereditaria" style="display:none;"><label>Qual?</label><input type="text" id="qual_doenca_hereditaria"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Histórico de transtorno mental na família?</label><select id="historico_transtorno_mental_familia" onchange="toggleCondicional('historico_transtorno_mental_familia','div-transtorno-familia')"><option value="">Selecione</option><option>Sim</option><option>Não</option></select></div>
+            </div>
+            <div id="div-transtorno-familia" style="display:none;">
+              <div class="form-row">
+                <div class="form-group"><label>Qual?</label><input type="text" id="qual_transtorno_familia"></div>
+                <div class="form-group"><label>Quem?</label><input type="text" id="quem_transtorno_familia"></div>
+              </div>
+            </div>
+            <div class="form-group"><label>Vícios na família</label><textarea id="vicios_familia" rows="2"></textarea></div>
+          </div>
+
+          <div class="card" style="border-left:4px solid var(--danger);">
+            <div class="card-title" style="color:var(--danger);">⚠️ Avaliação de Risco</div>
+            <div class="form-row">
+              <div class="form-group"><label>Já se automutilou?</label><select id="automutilacao" onchange="toggleCondicional('automutilacao','div-motivo-automutilacao')"><option value="">Selecione</option><option>Sim</option><option>Não</option></select></div>
+            </div>
+            <div id="div-motivo-automutilacao" style="display:none;"><div class="form-group"><label>Motivo</label><textarea id="motivo_automutilacao" rows="2"></textarea></div></div>
+            <div class="form-row">
+              <div class="form-group"><label>Pensamento suicida?</label><select id="pensamento_suicida" onchange="toggleCondicional('pensamento_suicida','div-detalhes-suicidio')"><option value="">Selecione</option><option>Sim</option><option>Não</option></select></div>
+            </div>
+            <div id="div-detalhes-suicidio" style="display:none;">
+              <div class="form-group"><label>Motivo</label><textarea id="motivo_pensamento_suicida" rows="2"></textarea></div>
+              <div class="form-group"><label>Detalhes (tentativas, planos, métodos, avaliação de risco)</label><textarea id="detalhes_tentativa_suicidio" rows="5"></textarea></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">🏥 Saúde Física</div>
+            <div class="form-row">
+              <div class="form-group"><label>Possui doença?</label><select id="possui_doenca" onchange="toggleCondicional('possui_doenca','div-qual-doenca')"><option value="">Selecione</option><option>Sim</option><option>Não</option></select></div>
+              <div class="form-group" id="div-qual-doenca" style="display:none;"><label>Qual?</label><input type="text" id="qual_doenca"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Cirurgia?</label><select id="cirurgia" onchange="toggleCondicional('cirurgia','div-especificar-cirurgia')"><option value="">Selecione</option><option>Sim</option><option>Não</option></select></div>
+              <div class="form-group" id="div-especificar-cirurgia" style="display:none;"><label>Qual?</label><input type="text" id="especificar_cirurgia"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Hospitalizado?</label><select id="hospitalizado" onchange="toggleCondicional('hospitalizado','div-hospitalizacao-detalhes')"><option value="">Selecione</option><option>Sim</option><option>Não</option></select></div>
+            </div>
+            <div id="div-hospitalizacao-detalhes" style="display:none;">
+              <div class="form-row">
+                <div class="form-group"><label>Quando?</label><input type="text" id="quando_hospitalizado"></div>
+                <div class="form-group"><label>Motivo</label><input type="text" id="motivo_hospitalizacao"></div>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Tontura/convulsão?</label><select id="tontura_convulsao" onchange="toggleCondicional('tontura_convulsao','div-motivo-tontura')"><option value="">Selecione</option><option>Sim</option><option>Não</option></select></div>
+              <div class="form-group" id="div-motivo-tontura" style="display:none;"><label>Motivo</label><input type="text" id="motivo_tontura"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Deficiência?</label><select id="deficiencia" onchange="toggleCondicional('deficiencia','div-qual-deficiencia')"><option value="">Selecione</option><option>Sim</option><option>Não</option></select></div>
+              <div class="form-group" id="div-qual-deficiencia" style="display:none;"><label>Qual?</label><input type="text" id="qual_deficiencia"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Dores de cabeça fortes?</label><select id="dores_cabeca" onchange="toggleCondicional('dores_cabeca','div-motivo-dores-cabeca')"><option value="">Selecione</option><option>Sim</option><option>Não</option></select></div>
+              <div class="form-group" id="div-motivo-dores-cabeca" style="display:none;"><label>Motivo</label><input type="text" id="motivo_dores_cabeca"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Ouve vozes?</label><select id="ouve_vozes" onchange="toggleCondicional('ouve_vozes','div-experiencia-vozes')"><option value="">Selecione</option><option>Sim</option><option>Não</option></select></div>
+            </div>
+            <div id="div-experiencia-vozes" style="display:none;"><div class="form-group"><label>Experiência</label><textarea id="experiencia_vozes" rows="2"></textarea></div></div>
+            <div class="form-row">
+              <div class="form-group"><label>Dorme bem?</label><select id="dorme_bem" onchange="toggleCondicional('dorme_bem','div-dificuldade-sono',true)"><option value="">Selecione</option><option>Sim</option><option>Não</option></select></div>
+              <div class="form-group" id="div-dificuldade-sono" style="display:none;"><label>Dificuldade</label><input type="text" id="dificuldade_sono"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Sono de qualidade?</label><select id="sono_qualidade" onchange="toggleCondicional('sono_qualidade','div-motivo-sono-ruim',true)"><option value="">Selecione</option><option>Sim</option><option>Não</option></select></div>
+              <div class="form-group" id="div-motivo-sono-ruim" style="display:none;"><label>Motivo</label><input type="text" id="motivo_sono_ruim"></div>
+            </div>
+            <div class="form-group"><label>Última consulta médica (quando e motivo)</label><textarea id="ultima_consulta_medica" rows="2"></textarea></div>
+            <div class="form-row">
+              <div class="form-group"><label>Já desmaiou?</label><select id="desmaio" onchange="toggleCondicional('desmaio','div-motivo-desmaio')"><option value="">Selecione</option><option>Sim</option><option>Não</option></select></div>
+              <div class="form-group" id="div-motivo-desmaio" style="display:none;"><label>Motivo</label><input type="text" id="motivo_desmaio"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">💊 Medicamentos e Substâncias</div>
+            <div class="form-row">
+              <div class="form-group"><label>Usa medicamento?</label><select id="usa_medicamento" onchange="toggleCondicional('usa_medicamento','div-quais-medicamentos')"><option value="">Selecione</option><option>Sim</option><option>Não</option></select></div>
+            </div>
+            <div id="div-quais-medicamentos" style="display:none;"><div class="form-group"><label>Qual, para que serve, há quanto tempo?</label><textarea id="quais_medicamentos" rows="2"></textarea></div></div>
+            <div class="form-row">
+              <div class="form-group"><label>Fuma?</label><select id="fuma" onchange="toggleCondicional('fuma','div-detalhes-fumo')"><option value="">Selecione</option><option>Sim</option><option>Não</option></select></div>
+            </div>
+            <div id="div-detalhes-fumo" style="display:none;"><div class="form-group"><label>Tempo, frequência e quantidade</label><textarea id="detalhes_fumo" rows="2"></textarea></div></div>
+            <div class="form-row">
+              <div class="form-group"><label>Bebe álcool?</label><select id="bebe_alcool" onchange="toggleCondicional('bebe_alcool','div-alcool-detalhes')"><option value="">Selecione</option><option>Sim</option><option>Não</option></select></div>
+            </div>
+            <div id="div-alcool-detalhes" style="display:none;">
+              <div class="form-group"><label>Qual bebida?</label><input type="text" id="qual_bebida"></div>
+              <div class="form-group"><label>Tempo, frequência e quantidade</label><textarea id="detalhes_alcool" rows="2"></textarea></div>
+              <div class="form-group"><label>Em que situações bebe?</label><textarea id="situacoes_bebe" rows="2"></textarea></div>
+              <div class="form-group"><label>Alterações de comportamento ao beber</label><textarea id="alteracoes_comportamento_alcool" rows="2"></textarea></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Outras drogas?</label><select id="outras_drogas" onchange="toggleCondicional('outras_drogas','div-drogas-detalhes')"><option value="">Selecione</option><option>Sim</option><option>Não</option></select></div>
+            </div>
+            <div id="div-drogas-detalhes" style="display:none;">
+              <div class="form-group"><label>Quais?</label><input type="text" id="quais_drogas"></div>
+              <div class="form-group"><label>Tempo, frequência e quantidade</label><textarea id="detalhes_drogas" rows="2"></textarea></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Bebe café?</label><select id="bebe_cafe" onchange="toggleCondicional('bebe_cafe','div-detalhes-cafe')"><option value="">Selecione</option><option>Sim</option><option>Não</option></select></div>
+              <div class="form-group" id="div-detalhes-cafe" style="display:none;"><label>Há quanto tempo, frequência e quantidade</label><textarea id="detalhes_cafe" rows="2"></textarea></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">🩺 Tratamentos Anteriores</div>
+            <div class="form-row">
+              <div class="form-group"><label>Já fez tratamento médico/psicológico?</label><select id="tratamento_anterior" onchange="toggleCondicional('tratamento_anterior','div-detalhes-tratamento')"><option value="">Selecione</option><option>Sim</option><option>Não</option></select></div>
+            </div>
+            <div id="div-detalhes-tratamento" style="display:none;"><div class="form-group"><label>Quando, por quanto tempo e motivo</label><textarea id="detalhes_tratamento" rows="3"></textarea></div></div>
+          </div>
+
+          <div class="card" style="border-left:4px solid var(--warn);">
+            <div class="card-title" style="color:var(--warn);">⚠️ Histórico de Violência e Trauma</div>
+            <div class="form-row">
+              <div class="form-group"><label>Sofreu violência física?</label><select id="violencia_fisica" onchange="toggleCondicional('violencia_fisica','div-detalhes-violencia')"><option value="">Selecione</option><option>Sim</option><option>Não</option></select></div>
+            </div>
+            <div id="div-detalhes-violencia" style="display:none;"><div class="form-group"><label>Detalhes</label><textarea id="detalhes_violencia" rows="3"></textarea></div></div>
+            <div class="form-row">
+              <div class="form-group"><label>Sofreu abuso/assédio sexual?</label><select id="abuso_sexual" onchange="toggleCondicional('abuso_sexual','div-detalhes-abuso')"><option value="">Selecione</option><option>Sim</option><option>Não</option></select></div>
+            </div>
+            <div id="div-detalhes-abuso" style="display:none;"><div class="form-group"><label>Detalhes</label><textarea id="detalhes_abuso" rows="3"></textarea></div></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">🤝 Conduta Social</div>
+            <div class="form-group"><label>Como você se vê?</label><textarea id="como_se_ve" rows="3"></textarea></div>
+            <div class="form-group"><label>Relacionamento familiar e social</label><textarea id="relacionamento_social" rows="3"></textarea></div>
+            <div class="form-group"><label>Como acredita ser visto pelos outros?</label><textarea id="como_e_visto" rows="3"></textarea></div>
+            <div class="form-row">
+              <div class="form-group"><label>Já perdeu o controle?</label><select id="perdeu_controle" onchange="toggleCondicional('perdeu_controle','div-situacao-perdeu-controle')"><option value="">Selecione</option><option>Sim</option><option>Não</option></select></div>
+            </div>
+            <div id="div-situacao-perdeu-controle" style="display:none;"><div class="form-group"><label>Esclareça</label><textarea id="situacao_perdeu_controle" rows="2"></textarea></div></div>
+            <div class="form-group"><label>Situações de irritação</label><textarea id="situacoes_irritacao" rows="3"></textarea></div>
+            <div class="form-group"><label>Atividades de lazer</label><textarea id="atividades_lazer" rows="2"></textarea></div>
+            <div class="form-group"><label>Religião / Crença / Fé</label><input type="text" id="religiao"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">📝 Hipótese Diagnóstica e Resumo da Sessão</div>
+            <div class="form-group"><label>Hipótese diagnóstica</label><textarea id="hipotese_diagnostica" rows="3"></textarea></div>
+            <div class="form-row">
+              <div class="form-group"><label>Data da sessão</label><input type="date" id="data_sessao"></div>
+            </div>
+            <div class="form-group"><label>Objetivo da sessão</label><textarea id="objetivo_sessao" rows="2"></textarea></div>
+            <div class="form-group"><label>Resultados obtidos</label><textarea id="resultados_obtidos" rows="3"></textarea></div>
+            <div class="form-group"><label>Resumo da sessão</label><textarea id="resumo_sessao" rows="4"></textarea></div>
+            <div class="form-group"><label>Informações complementares</label><textarea id="informacoes_complementares" rows="3"></textarea></div>
+          </div>
+
+          <div class="card" id="dynamic-anamnese-card">
+            <div class="card-title">🧩 Perguntas Dinâmicas — Anamnese</div>
+            <p class="dynamic-helper-text">As perguntas abaixo são configuradas individualmente para cada profissional.</p>
+            <div id="dynamic-anamnese-questions"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title" style="display:flex;align-items:center;justify-content:space-between;">
+              <span>✍️ Assinatura do Profissional</span>
+              <button type="button" class="btn btn-success btn-sm" onclick="salvarDadosProfissional()" title="Salvar dados para reutilização">💾 Salvar Profissional</button>
+            </div>
+            <p style="font-size:11px;color:var(--muted);margin-bottom:12px;">Clique em "Salvar Profissional" para pré-preencher automaticamente em futuros prontuários.</p>
+            <div class="form-row">
+              <div class="form-group"><label>Local</label><input type="text" id="local_assinatura"></div>
+              <div class="form-group"><label>Data</label><input type="date" id="data_assinatura"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Nome do Psicólogo(a)</label><input type="text" id="nome_psicologo"></div>
+              <div class="form-group"><label>CRP</label><input type="text" id="crp" placeholder="00/000000"></div>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary">💾 Salvar Anamnese</button>
+            <button type="button" class="btn btn-success" onclick="exportarPDF(this)">📄 Exportar PDF</button>
+            <button type="button" class="btn btn-outline" onclick="voltarListaPacientes()">← Cancelar</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- TAB EVOLUÇÃO -->
+      <div id="tab-evolucao" class="tab-content">
+        <div class="evo-grid" style="display:grid;grid-template-columns:1fr 1.5fr;gap:16px;">
+          <div class="card">
+            <div class="card-title">📝 Registrar Atendimento</div>
+            <form id="form-evolucao">
+              <input type="hidden" id="evolucao-paciente-id">
+              <input type="hidden" id="evolucao-id">
+              <div class="form-group"><label>Data do Atendimento *</label><input type="date" id="data_atendimento" required></div>
+              <div class="form-group"><label>Objetivo da consulta</label><textarea id="objetivo_consulta_evolucao" rows="4" placeholder="Descreva o objetivo principal desta consulta..."></textarea></div>
+              <div class="form-group"><label>Relato do Atendimento *</label><textarea id="relato_evolucao" rows="10" required placeholder="Descreva o que foi trabalhado, progressos, técnicas..."></textarea></div>
+              <div class="form-group"><label>Intervenções realizadas</label><textarea id="intervencoes_realizadas" rows="4" placeholder="Técnicas e intervenções aplicadas na sessão..."></textarea></div>
+              <div class="form-group"><label>Tarefas de casa</label><textarea id="tarefas_casa" rows="3" placeholder="Atividades propostas para o paciente até a próxima sessão..."></textarea></div>
+              <div class="form-group"><label>Objetivos para próxima sessão</label><textarea id="objetivos_proxima_sessao" rows="3" placeholder="O que será trabalhado no próximo encontro..."></textarea></div>
+              <div class="form-group"><label>Encaminhamentos</label><textarea id="encaminhamentos_evolucao" rows="3" placeholder="Encaminhamentos realizados, se houver..."></textarea></div>
+              <div class="evolution-form-hint">📎 Após salvar a evolução, use o botão <strong>Anexar documento</strong> no histórico para enviar PDF, JPG ou PNG.</div>
+              <div style="display:flex;gap:8px;">
+                <button type="submit" class="btn btn-primary">💾 Salvar</button>
+                <button type="button" class="btn btn-outline" onclick="limparFormEvolucao()">Limpar</button>
+              </div>
+            </form>
+          </div>
+          <div class="card">
+            <div class="card-title">📋 Histórico de Atendimentos</div>
+            <div id="lista-evolucoes"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════
+         AGENDA — HOJE
+    ═══════════════════════════════════════ -->
+    <section id="agenda-hoje" class="content-section active">
+      <div class="section-header">
+        <div class="section-title">🏠 Hoje</div>
+        <button class="btn btn-primary" onclick="agdOpenAptModal()">+ Nova Consulta</button>
+      </div>
+      <div id="alertsBox"></div>
+      <div class="g3" style="margin-bottom:16px;">
+        <button type="button" class="stat stat-click active" id="statBtnHoje" onclick="agdSetHojeModo('hoje')"><div class="stat-ic ic-b">📋</div><div><div class="stat-val" id="sHoje">0</div><div class="stat-lbl">Consultas Hoje</div></div></button>
+        <button type="button" class="stat stat-click" id="statBtnSemana" onclick="agdSetHojeModo('semana')"><div class="stat-ic ic-g">📆</div><div><div class="stat-val" id="sSem">0</div><div class="stat-lbl">Esta Semana</div></div></button>
+        <button type="button" class="stat stat-click" id="statBtnPacs" onclick="agdSetHojeModo('pacientes')"><div class="stat-ic ic-p">👥</div><div><div class="stat-val" id="sPacs">0</div><div class="stat-lbl">Pacientes (Agenda)</div></div></button>
+      </div>
+      <div class="card">
+        <div class="ctitle" style="justify-content:space-between;">
+          <span><span id="hojeTitulo">📋 Hoje</span> — <span id="todayLbl" style="font-weight:500;font-size:13px;color:var(--text2)"></span></span>
+        </div>
+        <div id="todayList"></div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════
+         AGENDA — AGENDA VIEW
+    ═══════════════════════════════════════ -->
+    <section id="agenda-view" class="content-section">
+      <div class="section-header">
+        <div class="section-title">📅 Agenda</div>
+        <button class="btn btn-primary" onclick="agdOpenAptModal()">+ Nova Consulta</button>
+      </div>
+      <div class="card">
+        <div class="dnav">
+          <div>
+            <div class="ctitle">🗓️ Dia Selecionado</div>
+            <div class="ddisp" id="agdDisp" style="text-align:left;margin-top:4px;"></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <input type="date" id="agdPicker" class="fc" style="width:auto;padding:7px 10px;" onchange="agdFromPicker()">
+            <button class="btn btn-g btn-sm" onclick="agdToday()">Hoje</button>
+          </div>
+        </div>
+        <div id="agdDayList"></div>
+      </div>
+      <div class="card" id="agdCalendarCard" style="position:relative;">
+        <div class="agenda-month-head">
+          <div>
+            <div class="ctitle">📆 Calendário Mensal</div>
+            <div style="font-size:12px;color:var(--text2);margin-top:4px;">Clique em um dia para ver um resumo rápido, ou veja a lista completa acima.</div>
+          </div>
+          <div class="month-nav">
+            <button class="dnbtn" onclick="agdPrevMonth()">←</button>
+            <div class="month-label" id="agdMonthLbl"></div>
+            <button class="dnbtn" onclick="agdNextMonth()">→</button>
+            <button class="btn btn-g btn-sm" onclick="agdGoCurrentMonth()">Mês Atual</button>
+          </div>
+        </div>
+        <div class="cal-legend">
+          <span><span class="legend-dot legend-blue"></span>Agendado</span>
+          <span><span class="legend-dot legend-green"></span>Concluído</span>
+          <span><span class="legend-dot legend-mix"></span>Misto</span>
+        </div>
+        <div id="monthCalendar" class="month-calendar"></div>
+      </div>
+      <div class="card">
+        <div class="ctitle">📚 Agenda Completa</div>
+        <div class="sbar"><input type="text" id="agdSearch" placeholder="Buscar paciente..." oninput="renderFullAgenda()"></div>
+        <div id="fullAgd"></div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════
+         AGENDA — PACIENTES
+    ═══════════════════════════════════════ -->
+    <section id="pacs-agenda" class="content-section">
+      <div class="section-header">
+        <div class="section-title">👥 Pacientes — Agenda</div>
+        <button class="btn btn-primary btn-lg" onclick="agdOpenPatModal()">+ Novo Paciente</button>
+      </div>
+      <div class="g2">
+        <div>
+          <div class="card" style="padding-bottom:8px;">
+            <div class="sbar"><input type="text" id="pacSearch" placeholder="Buscar paciente..." oninput="renderPacList()"></div>
+            <div id="pacList"></div>
+          </div>
+        </div>
+        <div id="pacDetail">
+          <div class="card"><div class="empty"><div class="empty-ic">👆</div><p>Selecione um paciente para ver detalhes.</p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════
+         FINANCEIRO — PAGAMENTOS
+    ═══════════════════════════════════════ -->
+        <section id="financeiro" class="content-section">
+      <div class="fin-hero">
+        <div class="fin-hero-main">
+          <div class="fin-kicker">Módulo financeiro</div>
+          <div class="section-title">💰 Painel Financeiro</div>
+          <p class="fin-hero-text">Acompanhe pagamentos, despesas, saldo do período e pendências de recebimento, tudo aqui!</p>
+          <div class="fin-hero-meta">
+            <span class="fin-chip" id="fin-period-label">Competência: mês atual</span>
+            <span class="fin-chip fin-chip-success" id="fin-status-pill">Saldo positivo</span>
+            <span class="fin-chip" id="fin-role-chip">Perfil financeiro</span>
+          </div>
+        </div>
+        <div class="fin-hero-actions">
+          <button class="btn btn-outline" onclick="abrirModalDespesa()">➖ Nova Despesa</button>
+          <button class="btn btn-primary" onclick="abrirModalPagamento()">➕ Registrar Pagamento</button>
+        </div>
+      </div>
+
+      <div class="card fin-filter-bar fin-toolbar-card">
+        <div class="fin-toolbar-main">
+          <div>
+            <div class="fin-toolbar-title">📅 Competência</div>
+            <div class="fin-muted">Filtre o módulo financeiro por mês para ter uma leitura rápida do período.</div>
+          </div>
+          <div class="fin-toolbar-actions">
+            <input type="month" id="fin-mes-filtro" class="fc" style="width:180px;" onchange="carregarFinanceiro()" value="">
+            <button class="btn btn-outline btn-sm" onclick="document.getElementById('fin-mes-filtro').value='';carregarFinanceiro()">Mostrar todos</button>
+            <button class="btn btn-primary btn-sm" onclick="abrirModalRelatorioFinanceiro()" style="display:inline-flex;align-items:center;gap:6px;">
+              📄 Exportar Relatório
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal: Exportar Relatório Financeiro -->
+      <div id="modal-relatorio-financeiro" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:9000;align-items:center;justify-content:center;">
+        <div style="background:#fff;border-radius:20px;padding:32px 36px;width:420px;max-width:94vw;box-shadow:0 24px 60px rgba(0,0,0,.18);">
+          <h2 style="font-size:15pt;font-weight:800;color:#0f172a;margin-bottom:6px;">📄 Exportar Relatório Financeiro</h2>
+          <p style="font-size:9.5pt;color:#64748b;margin-bottom:22px;">Escolha o período e exporte um PDF com todos os pagamentos recebidos, despesas e saldo do período.</p>
+          <div style="margin-bottom:18px;">
+            <label style="display:block;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:#64748b;margin-bottom:8px;">Período</label>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <label id="rel-opt-mes" class="rel-periodo-opt rel-periodo-ativo" onclick="selecionarPeriodoRelatorio('mes')">
+                <span style="font-size:18px;">📅</span>
+                <span style="font-weight:700;font-size:10pt;">Último mês</span>
+              </label>
+              <label id="rel-opt-trimestre" class="rel-periodo-opt" onclick="selecionarPeriodoRelatorio('trimestre')">
+                <span style="font-size:18px;">🗓️</span>
+                <span style="font-weight:700;font-size:10pt;">Trimestre</span>
+              </label>
+              <label id="rel-opt-semestre" class="rel-periodo-opt" onclick="selecionarPeriodoRelatorio('semestre')">
+                <span style="font-size:18px;">📆</span>
+                <span style="font-weight:700;font-size:10pt;">Semestre</span>
+              </label>
+              <label id="rel-opt-anual" class="rel-periodo-opt" onclick="selecionarPeriodoRelatorio('anual')">
+                <span style="font-size:18px;">📊</span>
+                <span style="font-weight:700;font-size:10pt;">Anual</span>
+              </label>
+            </div>
+          </div>
+          <div id="rel-periodo-descricao" style="font-size:9pt;color:#1d4ed8;background:#eff6ff;border-radius:8px;padding:8px 12px;margin-bottom:20px;text-align:center;font-weight:600;"></div>
+          <div style="display:flex;gap:10px;justify-content:flex-end;">
+            <button class="btn btn-outline btn-sm" onclick="fecharModalRelatorioFinanceiro()">Cancelar</button>
+            <button class="btn btn-primary btn-sm" id="btn-salvar-relatorio-pdf" onclick="exportarRelatorioFinanceiroPDF()" style="display:inline-flex;align-items:center;gap:6px;">💾 Salvar PDF</button>
+          </div>
+        </div>
+      </div>
+      <style>
+        .rel-periodo-opt{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 10px;border:2px solid #e2e8f0;border-radius:12px;cursor:pointer;transition:all .15s;text-align:center;background:#f8fafc;}
+        .rel-periodo-opt:hover{border-color:#93c5fd;background:#eff6ff;}
+        .rel-periodo-ativo{border-color:#1d4ed8!important;background:#eff6ff!important;color:#1d4ed8;}
+      </style>
+
+      <div class="fin-summary-grid fin-summary-grid-updated" style="margin-bottom:16px;">
+        <div class="fin-stat-card fin-stat-income">
+          <div class="fin-stat-icon">💵</div>
+          <div><div class="stat-val" id="fin-total-valor">R$ 0,00</div><div class="stat-lbl">Total Recebido</div></div>
+        </div>
+        <div class="fin-stat-card fin-stat-expense">
+          <div class="fin-stat-icon">💸</div>
+          <div><div class="stat-val" id="fin-total-despesas-valor">R$ 0,00</div><div class="stat-lbl">Despesas</div></div>
+        </div>
+        <div class="fin-stat-card fin-stat-balance">
+          <div class="fin-stat-icon">📈</div>
+          <div><div class="stat-val" id="fin-saldo">R$ 0,00</div><div class="stat-lbl">Saldo</div></div>
+        </div>
+        <div class="fin-stat-card fin-stat-neutral">
+          <div class="fin-stat-icon">📋</div>
+          <div><div class="stat-val" id="fin-total-reg">0</div><div class="stat-lbl">Pagamentos</div></div>
+        </div>
+        <div class="fin-stat-card fin-stat-warning">
+          <div class="fin-stat-icon">⏳</div>
+          <div><div class="stat-val" id="fin-total-a-receber">R$ 0,00</div><div class="stat-lbl">A Receber</div></div>
+        </div>
+        <div class="fin-stat-card fin-stat-neutral">
+          <div class="fin-stat-icon">🧾</div>
+          <div><div class="stat-val" id="fin-recibos-em">0</div><div class="stat-lbl">Recibos Emitidos</div></div>
+        </div>
+      </div>
+
+      <div class="fin-insights-grid">
+        <div class="card fin-insight-card">
+          <div class="fin-insight-label">Ticket médio</div>
+          <div class="fin-insight-value" id="fin-ticket-medio">R$ 0,00</div>
+          <div class="fin-muted">Valor médio por pagamento registrado.</div>
+        </div>
+        <div class="card fin-insight-card">
+          <div class="fin-insight-label">Taxa de recebimento</div>
+          <div class="fin-insight-value" id="fin-taxa-recebimento">0%</div>
+          <div class="fin-muted">Percentual de pacientes marcados como pagos.</div>
+        </div>
+        <div class="card fin-insight-card">
+          <div class="fin-insight-label">Recebimentos em aberto</div>
+          <div class="fin-insight-value" id="fin-recebimentos-abertos">0</div>
+          <div class="fin-muted">Pacientes pendentes nesta competência.</div>
+        </div>
+        <div class="card fin-insight-card">
+          <div class="fin-insight-label">Consultas monitoradas</div>
+          <div class="fin-insight-value" id="fin-qtd-pacientes-fin">0</div>
+          <div class="fin-muted">Quantidade de consultas no controle financeiro.</div>
+        </div>
+      </div>
+
+      <div class="fin-chart-grid">
+        <div class="card fin-chart-card">
+          <div class="fin-section-head fin-chart-head">
+            <div>
+              <div class="card-title">📊 Fluxo do período</div>
+              <div class="fin-muted">Comparativo rápido entre recebido, despesas e saldo.</div>
+            </div>
+            <span class="fin-chip">Atualizado automaticamente</span>
+          </div>
+          <div id="fin-chart-fluxo" class="fin-chart-bars"></div>
+        </div>
+
+        <div class="card fin-chart-card">
+          <div class="fin-section-head fin-chart-head">
+            <div>
+              <div class="card-title">🟢 Performance de recebimentos</div>
+              <div class="fin-muted">Visão moderna do percentual pago na competência selecionada.</div>
+            </div>
+            <span class="fin-chip fin-chip-success">Pago × Em aberto</span>
+          </div>
+          <div class="fin-chart-donut-wrap">
+            <div id="fin-chart-ring" class="fin-donut-chart" style="--pct:0;">
+              <div class="fin-donut-center">
+                <strong id="fin-chart-ring-value">0%</strong>
+                <span>taxa de recebimento</span>
+              </div>
+            </div>
+            <div id="fin-chart-recebimentos-legend" class="fin-chart-legend"></div>
+          </div>
+        </div>
+
+        <div class="card fin-chart-card">
+          <div class="fin-section-head fin-chart-head">
+            <div>
+              <div class="card-title">💸 Despesas por categoria</div>
+              <div class="fin-muted">Distribuição das saídas para identificar os maiores focos de custo.</div>
+            </div>
+            <span class="fin-chip fin-chip-warn">Top categorias</span>
+          </div>
+          <div id="fin-chart-categorias" class="fin-chart-bars fin-chart-bars-compact"></div>
+        </div>
+      </div>
+
+      <div class="card fin-callout-card">
+        <div class="fin-callout-title">✨ Visão rápida do período</div>
+        <div class="fin-callout-text" id="fin-insight-text">Use o filtro acima para analisar pagamentos, despesas e pendências por competência.</div>
+      </div>
+
+      <div class="fin-grid-2 fin-grid-2-updated">
+        <div class="card fin-section-card">
+          <div class="fin-section-head">
+            <div>
+              <div class="card-title">💳 Pagamentos Recebidos</div>
+              <div class="fin-muted">Lançamentos confirmados no período filtrado.</div>
+            </div>
+            <span class="fin-chip" id="fin-total-pag-label">0 lançamento(s)</span>
+          </div>
+          <div id="fin-lista-pagamentos"></div>
+        </div>
+
+        <div class="card fin-section-card">
+          <div class="fin-section-head">
+            <div>
+              <div class="card-title">📌 A Receber</div>
+              <div class="fin-muted">Somente itens pendentes gerados automaticamente a partir da agenda.</div>
+            </div>
+            <span class="fin-chip fin-chip-warn" id="fin-total-rec-label">0 pendente(s)</span>
+          </div>
+          <div id="fin-lista-recebimentos"></div>
+        </div>
+      </div>
+
+      <div class="card fin-section-card" style="margin-top:16px;">
+        <div class="fin-section-head">
+          <div>
+            <div class="card-title">🧾 Despesas</div>
+            <div class="fin-muted">As despesas são descontadas automaticamente do saldo.</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <span class="fin-chip" id="fin-total-desp-label">0 despesa(s)</span>
+            <button class="btn btn-outline btn-sm" onclick="abrirModalDespesa()">➕ Adicionar Despesa</button>
+          </div>
+        </div>
+        <div id="fin-lista-despesas"></div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════
+         RECIBOS — EMISSÃO EM LOTE
+    ═══════════════════════════════════════ -->
+    <section id="recibos" class="content-section">
+      <div class="section-header">
+        <div class="section-title">🧾 Emissão de Recibos</div>
+      </div>
+
+      <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <div>
+          <div class="card-title" style="margin-bottom:2px;">🏛️ Carnê-Leão (Receita Federal)</div>
+          <div style="font-size:12px;color:var(--text2);">Declare os recibos emitidos diretamente no sistema do governo.</div>
+        </div>
+        <button type="button" onclick="abrirLinkExterno('https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/pagamento/carne-leao')" class="btn btn-primary btn-sm" style="white-space:nowrap;">
+          🔗 Acessar Carnê-Leão
+        </button>
+      </div>
+
+      <div class="g2" style="align-items:start;">
+        <!-- Seleção de Paciente + Configuração -->
+        <div>
+          <div class="card">
+            <div class="card-title">1️⃣ Selecionar Paciente</div>
+            <div class="fg">
+              <input type="text" id="recibo-pac-busca" class="fc" placeholder="🔍 Buscar paciente pelo nome..." oninput="filtrarPacientesRecibo()">
+            </div>
+            <div id="recibo-pac-lista" style="max-height:260px;overflow-y:auto;margin-top:8px;"></div>
+          </div>
+
+          <div class="card" id="recibo-form-card" style="display:none;">
+            <div class="card-title">2️⃣ Dados do Recibo</div>
+            <input type="hidden" id="recibo-pac-id">
+            <div class="fg">
+              <label class="flbl">Paciente</label>
+              <input type="text" id="recibo-pac-nome" class="fc" readonly style="background:var(--bg);">
+            </div>
+            <div class="fg">
+              <label class="flbl">CPF do Paciente</label>
+              <input type="text" id="recibo-pac-cpf" class="fc" readonly style="background:var(--bg);">
+            </div>
+            <div class="fr2">
+              <div class="fg">
+                <label class="flbl">Valor (R$) *</label>
+                <input type="number" id="recibo-valor" class="fc" min="0" step="0.01" placeholder="0,00">
+              </div>
+              <div class="fg">
+                <label class="flbl">Número do Recibo</label>
+                <input type="text" id="recibo-numero" class="fc" placeholder="001/2026">
+              </div>
+            </div>
+            <div class="fr2">
+              <div class="fg">
+                <label class="flbl">Data do Recibo *</label>
+                <input type="date" id="recibo-data" class="fc">
+              </div>
+              <div class="fg">
+                <label class="flbl">Especialidade</label>
+                <input type="text" id="recibo-especialidade" class="fc" placeholder="Psicologia Clínica" value="Psicologia Clínica">
+              </div>
+            </div>
+            <div class="fg">
+              <label class="flbl">Descrição dos Serviços *</label>
+              <textarea id="recibo-descricao" class="fc" rows="3" placeholder="Ex: Atendimento psicológico referente às sessões realizadas no mês de março/2026"></textarea>
+            </div>
+            <div class="fg">
+              <label class="flbl">Datas das Sessões</label>
+              <input type="text" id="recibo-datas-sessoes" class="fc" placeholder="Ex: 03/03, 10/03, 17/03, 24/03/2026">
+            </div>
+            <div class="fr2">
+              <div class="fg">
+                <label class="flbl">Cidade/Local *</label>
+                <input type="text" id="recibo-cidade" class="fc" placeholder="São Paulo – SP">
+              </div>
+              <div class="fg">
+                <label class="flbl">Nome do Psicólogo(a) *</label>
+                <input type="text" id="recibo-prof-nome" class="fc" placeholder="Dr(a). Nome Completo">
+              </div>
+            </div>
+            <div class="fg">
+              <label class="flbl">CRP *</label>
+              <input type="text" id="recibo-prof-crp" class="fc" placeholder="00/000000">
+            </div>
+            <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;">
+              <button class="btn btn-primary" id="btn-gerar-recibo" onclick="gerarRecibo()">🧾 Gerar Recibo PDF</button>
+              <button class="btn btn-outline" onclick="limparFormRecibo()">Limpar</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Instruções / prévia -->
+        <div>
+          <div class="card">
+            <div class="card-title">📋 Como usar</div>
+            <ol style="padding-left:18px;line-height:2;font-size:13px;color:var(--text2);">
+              <li>Selecione um paciente na lista ao lado.</li>
+              <li>Preencha o valor, data e descrição dos serviços.</li>
+              <li>Clique em <strong>Gerar Recibo PDF</strong> para abrir o documento.</li>
+              <li>Na janela que abrir, clique em <strong>Imprimir / Salvar PDF</strong>.</li>
+            </ol>
+            <div style="margin-top:14px;padding:12px;background:var(--primary-l);border-radius:var(--r);font-size:12px;color:var(--primary);">
+              💡 O recibo inclui automaticamente: logo da clínica, nome do psicólogo(a), CRP, dados do paciente e CPF, valor por extenso, datas das sessões, cidade, data e assinatura.
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:0;">
+            <div class="card-title">📜 Recibos Recentes</div>
+            <div id="recibos-recentes" style="font-size:13px;color:var(--muted);">Selecione um paciente para ver histórico.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════
+         CONFIGURAÇÕES (Unificado)
+    ═══════════════════════════════════════ -->
+    <section id="configuracoes" class="content-section">
+      <div class="section-header">
+        <div class="section-title">⚙️ Configurações</div>
+      </div>
+
+      <div class="card" id="card-plano-atual" style="display:none;">
+        <div class="card-title">💳 Seu Plano</div>
+        <div id="plano-info-conteudo"></div>
+        <button class="btn btn-primary btn-sm" style="margin-top:10px;" onclick="abrirPortalAssinatura()">Gerenciar Assinatura</button>
+      </div>
+
+      <div class="settings-grid">
+        <!-- Coluna Esquerda -->
+        <div>
+          <div class="card">
+            <div class="card-title">🖼️ Logo da Clínica</div>
+            <div class="logo-drop" onclick="document.getElementById('logoIn').click()" id="logoDrop">
+              <img id="logoPrev" class="logo-prev-img hidden">
+              <div id="logoHint"><div style="font-size:32px;margin-bottom:8px;">📷</div><div style="font-weight:700;margin-bottom:4px;">Clique para enviar seu logo</div><div style="font-size:11px;color:var(--muted);">PNG ou JPG — recomendado 300×120px</div></div>
+            </div>
+            <input type="file" id="logoIn" accept="image/*" style="display:none;" onchange="handleLogoUpload(event)">
+            <button class="btn btn-g btn-sm" style="margin-top:9px;" onclick="removerLogoConfig()">🗑️ Remover Logo</button>
+          </div>
+
+          <div class="card">
+            <div class="card-title">🏢 Dados da Clínica / Consultório</div>
+            <div class="fg"><label class="flbl">Nome da Clínica</label><input type="text" id="cfg-clinica_nome" class="fc" placeholder="Ex: Clínica Mente Saudável"></div>
+            <div class="fg"><label class="flbl">Endereço</label><input type="text" id="cfg-clinica_endereco" class="fc" placeholder="Rua, número, bairro, cidade – UF"></div>
+            <div class="fr2">
+              <div class="fg"><label class="flbl">Telefone</label><input type="text" id="cfg-clinica_telefone" class="fc" placeholder="(00) 00000-0000"></div>
+              <div class="fg"><label class="flbl">E-mail</label><input type="email" id="cfg-clinica_email" class="fc" placeholder="contato@clinica.com.br"></div>
+            </div>
+            <div class="fg"><label class="flbl">Site</label><input type="text" id="cfg-clinica_site" class="fc" placeholder="www.clinica.com.br"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">👤 Dados do Profissional (padrão Prontuário)</div>
+            <p style="font-size:12px;color:var(--text2);margin-bottom:12px;">Carregados automaticamente nos novos prontuários.</p>
+            <div class="fr2">
+              <div class="fg"><label class="flbl">Nome do Psicólogo(a)</label><input type="text" id="cfg-prof_nome" class="fc" placeholder="Dr(a). Nome Completo"></div>
+              <div class="fg"><label class="flbl">CRP</label><input type="text" id="cfg-prof_crp" class="fc" placeholder="00/000000"></div>
+            </div>
+            <div class="fg"><label class="flbl">Cidade / Local</label><input type="text" id="cfg-prof_local" class="fc" placeholder="São Paulo – SP"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">💬 Mensagens WhatsApp (Agenda)</div>
+            <p style="font-size:12px;color:var(--text2);margin-bottom:11px;">Variáveis: <strong>{nome}</strong>, <strong>{data}</strong>, <strong>{hora}</strong></p>
+            <div class="fg"><label class="flbl">Mensagem de Confirmação</label><textarea id="cfWaMsg" class="fc" rows="3" placeholder="Olá {nome}! Lembrete da sua consulta em {data} às {hora}. Confirme 😊"></textarea></div>
+            <div class="fg"><label class="flbl">Mensagem de Aniversário</label><textarea id="cfBdayMsg" class="fc" rows="3" placeholder="Parabéns {nome}! Feliz Aniversário! 🎂🎊"></textarea></div>
+            <button class="btn btn-p btn-full" onclick="saveWaMsgs()">💾 Salvar Mensagens</button>
+          </div>
+
+          <button class="btn btn-primary btn-full btn-lg" onclick="salvarConfiguracoes()" style="margin-bottom:16px;">💾 Salvar Configurações</button>
+        </div>
+
+        <!-- Coluna Direita -->
+        <div>
+          <div class="card">
+            <div class="card-title">🧩 Perguntas Dinâmicas</div>
+            <p style="font-size:12px;color:var(--text2);margin-bottom:12px;">Crie campos extras para o cadastro de pacientes e para a anamnese. Cada profissional mantém seu próprio modelo, sem afetar os demais.</p>
+            <p style="font-size:12px;color:var(--text2);margin-bottom:12px;">A pergunta aparece agrupada dentro da seção escolhida, num bloco "Campos personalizados" no fim do formulário correspondente — ela não substitui nem se mistura com os campos fixos do sistema.</p>
+            <div class="dynamic-config-tabs">
+              <button type="button" class="dynamic-config-tab active" id="dynamic-config-tab-paciente" onclick="alternarContextoPerguntasDinamicas('paciente', this)">Cadastro de Novo Paciente</button>
+              <button type="button" class="dynamic-config-tab" id="dynamic-config-tab-anamnese" onclick="alternarContextoPerguntasDinamicas('anamnese', this)">Prontuário / Anamnese</button>
+            </div>
+            <form id="form-dynamic-question">
+              <input type="hidden" id="dynamic-question-id">
+              <div class="fr2">
+                <div class="fg">
+                  <label class="flbl">Categoria / Seção</label>
+                  <select id="dynamic-question-category-select" class="fc" onchange="dynamicOnCategoryPresetChange()"></select>
+                  <input type="text" id="dynamic-question-category" class="fc hidden" placeholder="Digite o nome da seção" style="margin-top:6px;">
+                </div>
+                <div class="fg"><label class="flbl">Ordem</label><input type="number" id="dynamic-question-order" class="fc" value="0" min="0"></div>
+              </div>
+              <div class="fg"><label class="flbl">Pergunta</label><input type="text" id="dynamic-question-label" class="fc" placeholder="Digite a pergunta dinâmica"></div>
+              <div class="fr2">
+                <div class="fg"><label class="flbl">Tipo de resposta</label>
+                  <select id="dynamic-question-type" class="fc" onchange="toggleDynamicOptionsField()">
+                    <option value="textarea">Texto longo</option>
+                    <option value="text">Texto curto</option>
+                    <option value="boolean">Sim / Não</option>
+                    <option value="select">Lista de opções</option>
+                  </select>
+                </div>
+                <div class="fg"><label class="flbl">Obrigatória</label>
+                  <select id="dynamic-question-required" class="fc">
+                    <option value="0">Não</option>
+                    <option value="1">Sim</option>
+                  </select>
+                </div>
+              </div>
+              <div class="fg hidden" id="dynamic-question-options-wrap"><label class="flbl">Opções</label><textarea id="dynamic-question-options" class="fc" rows="3" placeholder="Uma opção por linha ou separadas por vírgula"></textarea></div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="submit" class="btn btn-primary">💾 Salvar Pergunta</button>
+                <button type="button" class="btn btn-outline" onclick="cancelarEdicaoPerguntaDinamica()">Limpar</button>
+              </div>
+            </form>
+            <div id="dynamic-questions-list" class="dynamic-config-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">🔐 Credenciais de Acesso</div>
+            <p style="font-size:12px;color:var(--text2);margin-bottom:12px;">E-mail atual: <strong id="cfg-usuario-atual"></strong></p>
+            <h4 style="font-size:13px;font-weight:700;margin-bottom:10px;">✏️ Alterar E-mail</h4>
+            <div class="fr2">
+              <div class="fg"><label class="flbl">Novo e-mail</label><input type="email" id="cfg-novo-usuario" class="fc" placeholder="novoemail@dominio.com"></div>
+              <div class="fg"><label class="flbl">Confirmar com senha atual</label><input type="password" id="cfg-senha-conf-usuario" class="fc" placeholder="Sua senha"></div>
+            </div>
+            <div id="cfg-usuario-erro" style="display:none;color:var(--danger);font-size:12px;padding:8px;background:var(--danger-bg);border-radius:var(--rs);margin-bottom:8px;"></div>
+            <div id="cfg-usuario-suc" style="display:none;color:var(--success);font-size:12px;padding:8px;background:var(--success-bg);border-radius:var(--rs);margin-bottom:8px;"></div>
+            <button class="btn btn-primary" onclick="alterarUsuarioConfig()">✏️ Alterar E-mail</button>
+            <div class="divider"></div>
+            <h4 style="font-size:13px;font-weight:700;margin-bottom:10px;">🔑 Alterar Senha</h4>
+            <div class="fg"><label class="flbl">Senha atual</label><input type="password" id="cfg-senha-atual" class="fc" placeholder="Senha atual"></div>
+            <div class="fg"><label class="flbl">Nova senha</label><input type="password" id="cfg-nova-senha" class="fc" placeholder="Nova senha (mín. 6 caracteres)"></div>
+            <div class="fg"><label class="flbl">Confirmar senha</label><input type="password" id="cfg-confirmar-senha" class="fc" placeholder="Repita a nova senha"></div>
+            <div id="cfg-senha-erro" style="display:none;color:var(--danger);font-size:12px;padding:8px;background:var(--danger-bg);border-radius:var(--rs);margin-bottom:8px;"></div>
+            <div id="cfg-senha-suc" style="display:none;color:var(--success);font-size:12px;padding:8px;background:var(--success-bg);border-radius:var(--rs);margin-bottom:8px;"></div>
+            <button class="btn btn-primary" onclick="alterarSenhaConfig()">🔑 Alterar Senha</button>
+          </div>
+
+          <div class="card admin-only" data-admin-display="block" style="display:none;">
+            <div class="card-title">💾 Backup dos Dados</div>
+            <p style="font-size:12px;color:var(--text2);margin-bottom:12px;">Exporte ou importe o banco de dados completo.</p>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <button class="btn btn-success btn-full" onclick="exportarBackup()">⬇️ Exportar Backup</button>
+              <button class="btn btn-outline btn-full" onclick="importarBackup()">⬆️ Importar Backup</button>
+            </div>
+          </div>
+
+          <div class="card admin-only" data-admin-display="block" style="display:none;">
+            <div class="card-title">🛡️ Painel Administrativo</div>
+            <p style="font-size:12px;color:var(--text2);margin-bottom:12px;">Crie usuários, altere perfis e gerencie acessos do sistema.</p>
+            <div class="fr2">
+              <div class="fg"><label class="flbl">Nome completo</label><input type="text" id="admin-nome" class="fc" placeholder="Nome do profissional"></div>
+              <div class="fg"><label class="flbl">E-mail</label><input type="email" id="admin-usuario" class="fc" placeholder="email@dominio.com"></div>
+            </div>
+            <div class="fr2">
+              <div class="fg"><label class="flbl">Senha inicial</label><input type="password" id="admin-senha" class="fc" placeholder="mín. 6 caracteres"></div>
+              <div class="fg"><label class="flbl">Perfil</label>
+                <select id="admin-role" class="fc">
+                  <option value="user">Profissional</option>
+                  <option value="recepcao">Recepção</option>
+                  <option value="admin">Administrador</option>
+                </select>
+              </div>
+            </div>
+            <div id="admin-feedback" class="admin-feedback" style="display:none;"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+              <button class="btn btn-primary" onclick="criarUsuarioAdmin()">➕ Criar usuário</button>
+              <button class="btn btn-outline" onclick="listarUsuarios()">🔄 Atualizar lista</button>
+            </div>
+            <div id="lista-usuarios" class="user-admin-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ═══════════════════════════════════════
+     MODAL — PAGAMENTO
+═══════════════════════════════════════ -->
+<div class="modal-overlay" id="modal-pagamento" style="display:none;">
+  <div class="modal-box" style="max-width:540px;">
+    <div class="modal-header">
+      <h3 id="modal-pag-titulo">➕ Registrar Pagamento</h3>
+      <button class="modal-close" onclick="fecharModalPagamento()">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="pag-id">
+      <div class="form-row">
+        <div class="form-group" style="grid-column:1/-1">
+          <label>Paciente</label>
+          <input type="text" id="pag-paciente-nome" list="pag-pac-list" placeholder="Nome do paciente" oninput="preencherIdPacientePag()">
+          <datalist id="pag-pac-list"></datalist>
+          <input type="hidden" id="pag-paciente-id">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Data *</label><input type="date" id="pag-data" required></div>
+        <div class="form-group"><label>Valor (R$) *</label><input type="number" id="pag-valor" min="0" step="0.01" required placeholder="0,00"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Tipo</label>
+          <select id="pag-tipo">
+            <option value="sessao">💆 Sessão</option>
+            <option value="avaliacao">📋 Avaliação</option>
+            <option value="outro">📦 Outro</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group"><label>Descrição</label><input type="text" id="pag-descricao" placeholder="Observação (opcional)"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="fecharModalPagamento()">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarPagamento()">💾 Salvar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-despesa" style="display:none;">
+  <div class="modal-box" style="max-width:620px;">
+    <div class="modal-header">
+      <h3 id="modal-desp-titulo">➖ Registrar Despesa</h3>
+      <button class="modal-close" onclick="fecharModalDespesa()">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="desp-id">
+      <div class="form-row">
+        <div class="form-group"><label>Data *</label><input type="date" id="desp-data" required></div>
+        <div class="form-group"><label>Valor (R$) *</label><input type="number" id="desp-valor" min="0" step="0.01" required placeholder="0,00"></div>
+      </div>
+      <div class="form-group">
+        <label>Categoria *</label>
+        <div class="fin-category-grid">
+          <label class="fin-category-option"><input type="radio" name="desp-categoria" value="Água" onchange="finSyncDespesaOutro()"> 💧 Água</label>
+          <label class="fin-category-option"><input type="radio" name="desp-categoria" value="Internet" onchange="finSyncDespesaOutro()"> 🌐 Internet</label>
+          <label class="fin-category-option"><input type="radio" name="desp-categoria" value="Energia" onchange="finSyncDespesaOutro()"> ⚡ Energia</label>
+          <label class="fin-category-option"><input type="radio" name="desp-categoria" value="Pessoal" onchange="finSyncDespesaOutro()"> 👥 Pessoal</label>
+          <label class="fin-category-option"><input type="radio" name="desp-categoria" value="Aluguel" onchange="finSyncDespesaOutro()"> 🏢 Aluguel</label>
+          <label class="fin-category-option"><input type="radio" name="desp-categoria" value="Outros" onchange="finSyncDespesaOutro()"> ✍️ Outros</label>
+        </div>
+        <input type="text" id="desp-categoria-outros" class="fc hidden" style="margin-top:10px;" placeholder="Digite a categoria da despesa">
+      </div>
+      <div class="form-group"><label>Descrição</label><input type="text" id="desp-descricao" placeholder="Observação (opcional)"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="fecharModalDespesa()">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarDespesa()">💾 Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     MODAIS DA AGENDA
+═══════════════════════════════════════ -->
+<div class="mover" id="aptModal">
+  <div class="mbox">
+    <div class="mhdr"><span class="mtitle" id="aptMTitle">Nova Consulta</span><button class="mclose" onclick="closeAptModal()">×</button></div>
+    <div class="mbody">
+      <input type="hidden" id="aptEid">
+      <div class="msect">Paciente</div>
+      <div class="fg">
+        <label class="flbl">Selecionar ou Cadastrar Paciente</label>
+        <div id="aptReceptionHint" style="display:none;font-size:12px;color:var(--text2);margin-bottom:8px;">Fluxo rápido da recepção: selecionar paciente, profissional, data e horário.</div>
+        <div class="psel">
+          <input type="text" class="fc" id="aptPSearch" placeholder="Digite o nome para buscar..." oninput="filterPSearch()" autocomplete="off">
+          <div class="pdd" id="pDropdown"></div>
+        </div>
+        <input type="hidden" id="aptPId">
+      </div>
+      <div id="newPFields" class="hidden">
+        <div class="new-pat-box">
+          <div class="new-pat-title">📋 Novo Paciente</div>
+          <div class="fr2">
+            <div class="fg"><label class="flbl">Nome *</label><input type="text" id="npName" class="fc" placeholder="Nome completo"></div>
+            <div class="fg"><label class="flbl">WhatsApp</label><input type="tel" id="npWa" class="fc" placeholder="11999999999"></div>
+          </div>
+          <div class="fr2">
+            <div class="fg"><label class="flbl">Nascimento</label><input type="date" id="npBirth" class="fc"></div>
+            <div class="fg"><label class="flbl">CPF</label><input type="text" id="npCpf" class="fc" placeholder="000.000.000-00" maxlength="14"></div>
+          </div>
+          <div class="fg"><label class="flbl">Obs. do Paciente</label><input type="text" id="npObs" class="fc" placeholder="Plano, CID..."></div>
+        </div>
+      </div>
+      <div id="pSelDisp" class="psel-disp hidden">
+        <div style="font-size:20px;">👤</div>
+        <div style="flex:1;"><div class="psel-name" id="pSelName"></div><div class="psel-meta" id="pSelMeta"></div></div>
+        <button onclick="clearPSel()" style="background:transparent;border:none;cursor:pointer;color:var(--muted);font-size:13px;padding:4px;">Trocar ×</button>
+      </div>
+      <div class="fg" id="aptProfessionalWrap" style="display:none;">
+        <label class="flbl">Selecionar profissional</label>
+        <select id="aptProfessional" class="fc"></select>
+      </div>
+      <div class="divider"></div>
+      <div class="msect">Dados da Consulta</div>
+      <div class="fr2">
+        <div class="fg"><label class="flbl">Data *</label><input type="date" id="aptDate" class="fc"></div>
+        <div class="fg"><label class="flbl">Horário *</label><input type="time" id="aptTime" class="fc"></div>
+      </div>
+      <div class="fg"><label class="flbl">Observações</label><textarea id="aptObs" class="fc" rows="2" placeholder="Sessão nº, assunto..."></textarea></div>
+    </div>
+    <div class="mfoot">
+      <button class="btn btn-g" onclick="closeAptModal()">Cancelar</button>
+      <button class="btn btn-p" onclick="saveApt()">💾 Salvar</button>
+    </div>
+  </div>
+</div>
+
+<div class="mover" id="patModal">
+  <div class="mbox">
+    <div class="mhdr"><span class="mtitle" id="patMTitle">Novo Paciente</span><button class="mclose" onclick="closePatModal()">×</button></div>
+    <div class="mbody">
+      <input type="hidden" id="patEid">
+      <div class="fr2">
+        <div class="fg"><label class="flbl">Nome Completo *</label><input type="text" id="pmName" class="fc" placeholder="Nome completo"></div>
+        <div class="fg"><label class="flbl">Data de Nascimento</label><input type="date" id="pmBirth" class="fc"></div>
+      </div>
+      <div class="fr2">
+        <div class="fg"><label class="flbl">WhatsApp *</label><input type="tel" id="pmWa" class="fc" placeholder="11999999999"></div>
+        <div class="fg"><label class="flbl">CPF</label><input type="text" id="pmCpf" class="fc" placeholder="000.000.000-00" maxlength="14"><div id="pmCpf-aviso" class="cpf-aviso"></div></div>
+      </div>
+      <div class="fg"><label class="flbl">Observações Clínicas</label><textarea id="pmObs" class="fc" rows="3" placeholder="Plano de saúde, CID, histórico..."></textarea></div>
+    </div>
+    <div class="mfoot">
+      <button class="btn btn-g" onclick="closePatModal()">Cancelar</button>
+      <button class="btn btn-p" onclick="savePat()">💾 Salvar Paciente</button>
+    </div>
+  </div>
+</div>
+
+<div class="mover" id="rescModal">
+  <div class="mbox" style="max-width:400px;">
+    <div class="mhdr"><span class="mtitle">🔄 Reagendar Consulta</span><button class="mclose" onclick="closeRescModal()">×</button></div>
+    <div class="mbody">
+      <input type="hidden" id="rescId">
+      <div id="rescPatInfo" style="background:var(--primary-l);border-radius:var(--r);padding:11px;margin-bottom:14px;font-size:13px;"></div>
+      <div class="fr2">
+        <div class="fg"><label class="flbl">Nova Data *</label><input type="date" id="rescDate" class="fc"></div>
+        <div class="fg"><label class="flbl">Novo Horário *</label><input type="time" id="rescTime" class="fc"></div>
+      </div>
+      <div class="fg"><label class="flbl">Observação</label><input type="text" id="rescObs" class="fc" placeholder="Motivo do reagendamento..."></div>
+    </div>
+    <div class="mfoot">
+      <button class="btn btn-g" onclick="closeRescModal()">Cancelar</button>
+      <button class="btn btn-p" onclick="saveResc()">🔄 Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-aniversariantes" style="display:none;">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-header">
+      <h3 id="titulo-modal-aniversariantes">🎂 Aniversariantes de Hoje!</h3>
+      <button class="modal-close" onclick="fecharModalAniversariantes()">✕</button>
+    </div>
+    <div class="modal-body" id="lista-aniversariantes"></div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" onclick="fecharModalAniversariantes()">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-encaminhamento" style="display:none;">
+  <div class="modal-box enc-modal-box">
+    <div class="modal-header">
+      <h3>🩺 Encaminhamento para Avaliação</h3>
+      <button class="modal-close" onclick="fecharModalEncaminhamento()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="enc-grid">
+        <div class="enc-box">
+          <div class="card-title">1. Identificação do(a) Paciente</div>
+          <div class="form-group"><label>Nome</label><input type="text" id="enc-paciente-nome"></div>
+          <div class="form-row">
+            <div class="form-group"><label>Data de nascimento</label><input type="date" id="enc-paciente-nascimento"></div>
+            <div class="form-group"><label>Documento (opcional)</label><input type="text" id="enc-paciente-documento" placeholder="CPF, RG ou outro"></div>
+          </div>
+        </div>
+
+        <div class="enc-box">
+          <div class="card-title">2. Identificação do(a) Psicólogo(a)</div>
+          <div class="form-group"><label>Nome</label><input type="text" id="enc-psicologo-nome"></div>
+          <div class="form-row">
+            <div class="form-group"><label>CRP</label><input type="text" id="enc-psicologo-crp"></div>
+            <div class="form-group"><label>Contato profissional</label><input type="text" id="enc-psicologo-contato"></div>
+          </div>
+        </div>
+
+        <div class="enc-box" style="grid-column:1/-1;">
+          <div class="card-title">3. Finalidade do Documento</div>
+          <div class="enc-info-box">Você pode editar o texto-base abaixo antes de gerar o PDF.</div>
+          <div class="form-group" style="margin-top:12px;"><textarea id="enc-finalidade-documento" rows="4"></textarea></div>
+        </div>
+
+        <div class="enc-box" style="grid-column:1/-1;">
+          <div class="card-title">4. Contexto do Acompanhamento Psicológico</div>
+          <div class="form-row">
+            <div class="form-group"><label>Acompanhamento desde</label><input type="date" id="enc-acompanhamento-desde"></div>
+            <div class="form-group"><label>Frequência</label><input type="text" id="enc-frequencia" placeholder="Ex.: semanal, quinzenal"></div>
+          </div>
+          <div class="form-group"><label>Principais demandas apresentadas</label><textarea id="enc-demandas" rows="4"></textarea></div>
+        </div>
+
+        <div class="enc-box" style="grid-column:1/-1;">
+          <div class="card-title">5. Observações Clínicas Relevantes</div>
+          <div class="enc-info-box">Descreva de forma objetiva, técnica e sem exposição desnecessária, respeitando o sigilo e a dignidade do paciente.</div>
+          <div class="form-group" style="margin-top:12px;"><label>Observações clínicas</label><textarea id="enc-observacoes-clinicas" rows="5"></textarea></div>
+          <label style="display:block;font-size:11px;font-weight:700;text-transform:uppercase;color:var(--text2);margin-bottom:8px;">Sintomas observados (quando pertinente)</label>
+          <div class="enc-check-grid">
+            <label><input type="checkbox" class="enc-sintoma" value="Ansiedade"> Ansiedade</label>
+            <label><input type="checkbox" class="enc-sintoma" value="Humor deprimido"> Humor deprimido</label>
+            <label><input type="checkbox" class="enc-sintoma" value="Alterações de sono"> Alterações de sono</label>
+            <label><input type="checkbox" class="enc-sintoma" value="Alterações de apetite"> Alterações de apetite</label>
+            <label><input type="checkbox" class="enc-sintoma" value="Dificuldades cognitivas"> Dificuldades cognitivas</label>
+            <label><input type="checkbox" class="enc-sintoma" value="Oscilações de humor"> Oscilações de humor</label>
+            <label><input type="checkbox" id="enc-sintoma-outros" onchange="marcarSintomaEncaminhamento()"> Outros</label>
+          </div>
+          <div class="form-group" style="margin-top:10px;"><input type="text" id="enc-sintoma-outros-texto" placeholder="Descreva outros sintomas" style="display:none;"></div>
+        </div>
+
+        <div class="enc-box" style="grid-column:1/-1;">
+          <div class="card-title">6. Justificativa do Encaminhamento</div>
+          <div class="enc-info-box">Pode incluir suspeita clínica, necessidade de avaliação medicamentosa, intensidade dos sintomas, impacto funcional, etc.</div>
+          <div class="form-group" style="margin-top:12px;"><textarea id="enc-justificativa" rows="5"></textarea></div>
+        </div>
+
+        <div class="enc-box" style="grid-column:1/-1;">
+          <div class="card-title">7. Informações Adicionais (Opcional e com Consentimento)</div>
+          <div class="form-group"><label>Uso atual de medicação</label><input type="text" id="enc-uso-medicacao"></div>
+          <div class="form-group"><label>Histórico psiquiátrico (se informado)</label><input type="text" id="enc-historico-psiquiatrico"></div>
+          <div class="form-group"><label>Outras observações relevantes</label><textarea id="enc-outras-observacoes" rows="3"></textarea></div>
+        </div>
+
+        <div class="enc-box" style="grid-column:1/-1;">
+          <div class="card-title">8. Consentimento do(a) Paciente</div>
+          <div class="enc-info-box">Declaro que estou ciente e de acordo com o presente encaminhamento, autorizando o compartilhamento das informações aqui contidas exclusivamente para fins de avaliação psiquiátrica.</div>
+          <div class="form-row" style="margin-top:12px;">
+            <div class="form-group"><label>Nome do(a) paciente</label><input type="text" id="enc-consentimento-nome"></div>
+            <div class="form-group"><label>Data</label><input type="date" id="enc-consentimento-data"></div>
+          </div>
+          <div class="form-group"><label>Assinatura / identificação</label><input type="text" id="enc-consentimento-assinatura" placeholder="Campo opcional para identificação digitada"></div>
+        </div>
+
+        <div class="enc-box" style="grid-column:1/-1;">
+          <div class="card-title">9. Declaração Ética</div>
+          <div class="enc-info-box">Também editável conforme necessidade clínica e técnica.</div>
+          <div class="form-group" style="margin-top:12px;"><textarea id="enc-declaracao-etica" rows="4"></textarea></div>
+        </div>
+
+        <div class="enc-box" style="grid-column:1/-1;">
+          <div class="card-title">10. Local e Data</div>
+          <div class="form-row">
+            <div class="form-group"><label>Cidade</label><input type="text" id="enc-cidade"></div>
+            <div class="form-group"><label>Data do documento</label><input type="date" id="enc-data-documento"></div>
+          </div>
+        </div>
+
+        <div class="enc-box" style="grid-column:1/-1;">
+          <div class="card-title">11. Assinatura do(a) Psicólogo(a)</div>
+          <div class="form-group"><label>Assinatura / identificação digitada</label><input type="text" id="enc-assinatura-psicologo" placeholder="Nome completo, carimbo, observação de assinatura, etc."></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="fecharModalEncaminhamento()">Cancelar</button>
+      <button class="btn btn-outline" onclick="salvarRascunhoEncaminhamento()">💾 Salvar rascunho</button>
+      <button class="btn btn-primary" onclick="gerarEncaminhamentoPsiquiatrico()">📄 Gerar PDF</button>
+    </div>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<script src="webApi.js"></script>
+<script src="renderer.js"></script>
+</body>
+</html>
